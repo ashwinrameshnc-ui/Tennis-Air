@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cary Tennis Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafb;
+            min-height: 100vh;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            padding: 40px 0 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .location-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: #475569;
+            font-size: 0.9rem;
+            margin-top: 12px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 20px;
+        }
+
+        .aqi-main {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .aqi-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        }
+
+        .aqi-circle::before {
+            content: '';
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .aqi-value {
+            position: relative;
+            z-index: 1;
+            font-size: 3rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .aqi-label {
+            font-size: 1.1rem;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .aqi-status {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #10b981;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 1.2rem;
+        }
+
+        .pollen-icon {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .uv-icon {
+            background: #fce7f3;
+            color: #be185d;
+        }
+
+        .wind-icon {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .temp-icon {
+            background: #f0f9ff;
+            color: #0369a1;
+        }
+
+        .humidity-icon {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .visibility-icon {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .courts-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 1px solid #0ea5e9;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .recommendation-card h3 {
+            color: #0369a1;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendation-card p {
+            color: #0f172a;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .court-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .court-item:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .court-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .court-info p {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-excellent {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-good {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-moderate {
+            background: #fef3c7;
+            color: #a16207;
+        }
+
+        .time-tabs {
+            display: flex;
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+
+        .time-tab {
+            flex: 1;
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .time-tab.active {
+            background: white;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+        }
+
+        .forecast-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .forecast-item:last-child {
+            border-bottom: none;
+        }
+
+        .forecast-time {
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .forecast-aqi {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #10b981;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .courts-panel {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .aqi-circle {
+                width: 160px;
+                height: 160px;
+            }
+            
+            .aqi-circle::before {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .aqi-value {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TennisAir</h1>
+            <p>Smart air quality monitoring for tennis players</p>
+            <div class="location-badge">
+                📍 Cary, North Carolina
+            </div>
+        </div>
+
+        <div class="time-tabs">
+            <button class="time-tab active" onclick="setTimeFrame('now')">Current</button>
+            <button class="time-tab" onclick="setTimeFrame('today')">Today</button>
+            <button class="time-tab" onclick="setTimeFrame('week')">7 Days</button>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="card aqi-main">
+                    <div class="aqi-label">Air Quality Index</div>
+                    <div class="aqi-circle">
+                        <div class="aqi-value">42</div>
+                    </div>
+                    <div class="aqi-status">Good</div>
+                </div>
+
+                <div class="card">
+                    <h2>Environmental Conditions</h2>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon pollen-icon">🌼</div>
+                            <div class="metric-value">High</div>
+                            <div class="metric-label">Pollen Level</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon uv-icon">☀️</div>
+                            <div class="metric-value">6</div>
+                            <div class="metric-label">UV Index</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon wind-icon">💨</div>
+                            <div class="metric-value">12</div>
+                            <div class="metric-label">Wind (mph)</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon temp-icon">🌡️</div>
+                            <div class="metric-value">78°</div>
+                            <div class="metric-label">Temperature</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon humidity-icon">💧</div>
+                            <div class="metric-value">45%</div>
+                            <div class="metric-label">Humidity</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon visibility-icon">👁️</div>
+                            <div class="metric-value">10mi</div>
+                            <div class="metric-label">Visibility</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="courts-panel">
+                <div class="recommendation-card">
+                    <h3>🎾 Playing Conditions</h3>
+                    <p><strong>Good for tennis!</strong> Air quality is excellent and conditions are favorable. High pollen levels may affect sensitive players - consider antihistamines if needed.</p>
+                </div>
+
+                <div class="card">
+                    <h2>Court Locations</h2>
+                    <div class="court-item">
+                        <div class="court-info">
+                            <h4>Herb Young Community Center</h4>
+                            <p>8 courts • Downtown Cary</p>
+                        </div>
+                        <span class="status-badge status-excellent">Excellent</span>
+                    </div>
+                    
+                    <div class="court-item">
+                        <div class="court-info">
+                            <h4>WakeMed Soccer Park</h4>
+                            <p>4 courts • Open area</p>
+                        </div>
+                        <span class="status-badge status-good">Good</span>
+                    </div>
+                    
+                    <div class="court-item">
+                        <div class="court-info">
+                            <h4>Hemlock Bluffs Nature Preserve</h4>
+                            <p>2 courts • Wooded area</p>
+                        </div>
+                        <span class="status-badge status-moderate">Moderate</span>
+                    </div>
+                    
+                    <div class="court-item">
+                        <div class="court-info">
+                            <h4>Bond Park Community Center</h4>
+                            <p>6 courts • Near lake</p>
+                        </div>
+                        <span class="status-badge status-excellent">Excellent</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>24-Hour Forecast</h2>
+                    <div class="forecast-item">
+                        <span class="forecast-time">12:00 PM</span>
+                        <span class="forecast-aqi">42</span>
+                    </div>
+                    <div class="forecast-item">
+                        <span class="forecast-time">3:00 PM</span>
+                        <span class="forecast-aqi">45</span>
+                    </div>
+                    <div class="forecast-item">
+                        <span class="forecast-time">6:00 PM</span>
+                        <span class="forecast-aqi">38</span>
+                    </div>
+                    <div class="forecast-item">
+                        <span class="forecast-time">9:00 PM</span>
+                        <span class="forecast-aqi">35</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setTimeFrame(timeframe) {
+            document.querySelectorAll('.time-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            updateData(timeframe);
+        }
+
+        function updateData(timeframe) {
+            const aqiValue = document.querySelector('.aqi-value');
+            const aqiStatus = document.querySelector('.aqi-status');
+            const aqiCircle = document.querySelector('.aqi-circle');
+            
+            if (timeframe === 'today') {
+                aqiValue.textContent = '38';
+                aqiStatus.textContent = 'Good';
+                aqiCircle.style.background = 'linear-gradient(135deg, #10b981, #34d399)';
+            } else if (timeframe === 'week') {
+                aqiValue.textContent = '52';
+                aqiStatus.textContent = 'Moderate';
+                aqiCircle.style.background = 'linear-gradient(135deg, #f59e0b, #fbbf24)';
+            } else {
+                aqiValue.textContent = '42';
+                aqiStatus.textContent = 'Good';
+                aqiCircle.style.background = 'linear-gradient(135deg, #10b981, #34d399)';
+            }
+        }
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const aqi = document.querySelector('.aqi-value');
+            const currentAQI = parseInt(aqi.textContent);
+            const fluctuation = Math.floor(Math.random() * 6) - 3;
+            const newAQI = Math.max(20, Math.min(100, currentAQI + fluctuation));
+            aqi.textContent = newAQI;
+            
+            // Update color based on AQI
+            const circle = document.querySelector('.aqi-circle');
+            if (newAQI <= 50) {
+                circle.style.background = 'linear-gradient(135deg, #10b981, #34d399)';
+                document.querySelector('.aqi-status').textContent = 'Good';
+            } else if (newAQI <= 100) {
+                circle.style.background = 'linear-gradient(135deg, #f59e0b, #fbbf24)';
+                document.querySelector('.aqi-status').textContent = 'Moderate';
+            }
+        }, 15000);
+    </script>
+</body>
+</html>
